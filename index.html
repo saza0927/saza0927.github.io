@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>私密聊天模拟器</title>
+  <style>
+    :root{
+      --bg:#f4f4f4;
+      --panel:#ffffff;
+      --text:#111;
+      --sub:#777;
+      --line:#e7e7e7;
+      --soft:#fafafa;
+      --accent:#111;
+      --shadow: 0 12px 30px rgba(0,0,0,.08);
+      --radius: 18px;
+      --radius-lg: 24px;
+      --green:#111;
+      --danger:#c0392b;
+      --gold:#777;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#efefef 0%,#f6f6f6 100%);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif;
+      -webkit-font-smoothing:antialiased;
+      min-height:100vh;
+      overflow:hidden;
+    }
+    .app{
+      width:100vw;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:14px;
+    }
+    .phone{
+      width:min(430px,100%);
+      height:min(920px,100vh - 28px);
+      background:var(--bg);
+      border:1px solid #ddd;
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .status{
+      height:30px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 16px;
+      font-size:12px;
+      color:#222;
+      letter-spacing:.2px;
+      background:rgba(255,255,255,.6);
+      backdrop-filter: blur(14px);
+      border-bottom:1px solid rgba(0,0,0,.04);
+    }
+    .status .icons{
+      display:flex;gap:8px;align-items:center;color:#222;
+    }
+    .screen{
+      position:absolute;
+      left:0; right:0;
+      top:30px; bottom:0;
+      display:none;
+      flex-direction:column;
+      background:var(--bg);
+    }
+    .screen.active{display:flex}
+    .topbar{
+      height:58px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      background:rgba(255,255,255,.85);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid var(--line);
+      flex-shrink:0;
+    }
+    .topbar .title{
+      font-weight:700;
+      font-size:18px;
+      letter-spacing:.3px;
+    }
+    .topbar .left,.topbar .right{
+      width:64px;
+      color:#222;
+      font-size:14px;
+      display:flex;align-items:center;gap:8px;
+    }
+    .topbar .right{justify-content:flex-end}
+    .btn{
+      border:none;
+      background:transparent;
+      color:inherit;
+      font:inherit;
+      padding:0;
+      cursor:pointer;
+    }
+    .content{
+      flex:1;
+      overflow:auto;
+      padding-bottom:76px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:66px;
+      background:rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-top:1px solid var(--line);
+      display:flex;
+      z-index:20;
+    }
+    .nav button{
+      flex:1;
+      border:none;
+      background:transparent;
+      color:#666;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      cursor:pointer;
+      font-size:11px;
+    }
+    .nav button .ico{font-size:22px;line-height:1}
+    .nav button.active{color:#111;font-weight:700}
+    .list{
+      padding:8px 10px 18px;
+    }
+    .cell{
+      display:flex;
+      gap:12px;
+      padding:12px 10px;
+      border-radius:16px;
+      cursor:pointer;
+      transition:.15s ease;
+      align-items:center;
+    }
+    .cell:active{background:#ededed}
+    .avatar{
+      width:52px;height:52px;border-radius:16px;
+      background:linear-gradient(135deg,#ccc,#f8f8f8);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;color:#111;flex-shrink:0;
+      overflow:hidden;
+      border:1px solid #ddd;
+      position:relative;
+    }
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .meta{flex:1;min-width:0}
+    .row1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .name{font-size:16px;font-weight:700}
+    .time{font-size:11px;color:var(--sub);flex-shrink:0}
+    .last{font-size:13px;color:#666;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .badge{
+      min-width:18px;height:18px;border-radius:999px;
+      background:#111;color:#fff;
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:11px;padding:0 5px;
+    }
+    .chat{
+      display:flex;flex-direction:column;gap:10px;
+      padding:14px 12px 90px;
+      min-height:100%;
+    }
+    .bubble-row{display:flex;gap:8px;align-items:flex-end}
+    .bubble-row.me{justify-content:flex-end}
+    .bubble-row.me .bubble{background:#111;color:#fff;border-top-right-radius:6px}
+    .bubble-row.them .bubble{background:#fff;border-top-left-radius:6px}
+    .bubble{
+      max-width:78%;
+      padding:10px 12px;
+      border-radius:18px;
+      box-s
